@@ -99,4 +99,8 @@ uv run python tests/bench.py               # measure them and compare with the t
 - Photos go from your phone to your PC and stay there. Only the remote link passes them through anyone else.
 - The PC page answers this PC only. The phone page needs the random key in its link, and can do nothing but send photos to the current scan.
 
+## Licence
+
+A4 Scan is free software under the [GNU General Public License, version 3](LICENSE). You may use, change and share it. If you share it, changed or not, it must stay under the same licence with its source code available. It comes with no warranty.
+
 three.js is included under the MIT licence (`src/a4scan/web/three.LICENSE`).

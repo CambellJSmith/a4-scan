@@ -3,6 +3,7 @@ name = "a4scan"
 version = "0.1.0"
 description = "Measured 3D scans from a phone, scaled by a sheet of A4 paper"
 requires-python = ">=3.12,<3.13"
+license = { file = "LICENSE" }
 dependencies = [
   "numpy>=2",
   "scipy>=1.14",
