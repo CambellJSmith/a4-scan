@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A4 Scan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%277%27 y=%273%27 width=%2718%27 height=%2726%27 rx=%272%27 fill=%27%230b6b4f%27/%3E%3Cpath d=%27M16 10l5 3v6l-5 3-5-3v-6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#f3f4f2;--panel:#fff;--ink:#16191c;--dim:#5b646d;--line:#d9dcd8;--accent:#0b6b4f;--on:#fff;--ok:#0b6b4f;--warn:#8a5300;--bad:#b3261e;--stage:#e4e7e3;--hole:#d9822b;--dome:#c3c9c4;--focus:#1a66d6}
+@media (prefers-color-scheme:dark){:root{--bg:#111416;--panel:#1a1e21;--ink:#eef0ee;--dim:#a0a9b0;--line:#2e3439;--accent:#4fc79a;--on:#06251a;--ok:#4fc79a;--warn:#f0b45a;--bad:#ff8a80;--stage:#0b0d0f;--hole:#f0a050;--dome:#363d43;--focus:#8ab4ff}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-columns:232px minmax(0,1fr);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--dim)}button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+a{color:var(--accent)}
+h1{font-size:17px;margin:0}h2{font-size:22px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px}.dim{color:var(--dim)}
+nav{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+nav ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+nav li button{width:100%;text-align:left;border-color:transparent;background:none;font-variant-numeric:tabular-nums}
+nav li button[aria-current=true]{background:var(--panel);border-color:var(--line);font-weight:600}
+main{overflow:auto;min-width:0}
+#capture{padding:28px 32px;max-width:1080px;display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:36px;align-items:start}
+@media (max-width:980px){#capture{grid-template-columns:1fr}}
+.seg{display:flex;gap:6px;margin:14px 0}
+#qr{width:100%;max-width:300px;aspect-ratio:1;background:#fff;border-radius:12px;border:1px solid var(--line);display:block}
+.wait{display:grid;place-items:center;color:#444;text-align:center;padding:20px}
+code{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:block;overflow-wrap:anywhere;user-select:all}
+.note{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;margin:12px 0}
+.status{display:flex;align-items:center;gap:8px;font-weight:600}.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}.dot.on{background:var(--ok)}
+#dome{width:min(300px,100%);display:block}
+#dome path{fill:var(--dome);stroke:var(--bg);stroke-width:1.5}#dome path.done{fill:var(--accent)}
+.big{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.15}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#drop{border:1.5px dashed var(--dim);border-radius:10px;padding:14px;text-align:center;margin-top:18px}
+#drop.over{border-color:var(--accent);background:var(--panel)}
+progress{width:100%;height:12px;accent-color:var(--accent)}
+#work{padding:28px 32px;max-width:620px}
+#result{display:grid;grid-template-columns:minmax(0,1fr) 372px;height:100%}
+#stage{position:relative;background:var(--stage);min-width:0;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage.pick canvas{cursor:crosshair}
+#stage canvas:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+#tools{position:absolute;left:14px;top:14px;right:14px;pointer-events:none}#tools>*{pointer-events:auto}
+#hint{position:absolute;left:14px;bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 11px;max-width:calc(100% - 28px)}
+.tag{position:absolute;left:0;top:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;will-change:transform}
+#side{border-left:1px solid var(--line);overflow:auto;padding:18px 18px 28px;display:grid;gap:22px;align-content:start}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:400}
+td:first-child,th:first-child{text-align:left}
+td.v{font-size:21px;font-weight:650}
+.verdict{border-radius:10px;padding:11px 14px;border:1px solid var(--line);background:var(--panel)}
+.verdict b{display:block}.ok b,.lv-ok{color:var(--ok)}.warn b,.lv-warn{color:var(--warn)}.bad b,.lv-bad{color:var(--bad)}
+.verdict p{margin:2px 0 0}
+#checks{list-style:none;margin:0;padding:0;display:grid;gap:9px}#checks b{font-weight:600}
+#made{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+#made li{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel)}
+form{display:grid;gap:10px}label{display:grid;gap:3px;font-size:14px;color:var(--dim)}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-height:36px;width:100%}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.err{color:var(--bad)}
+@media (max-width:1100px){
+body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+nav{flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:10px 14px;overflow:hidden}
+nav h1,nav .main{flex:none}nav div{min-width:0;overflow-x:auto}#listhead{display:none}nav ul{grid-auto-flow:column;justify-content:start}nav li button{white-space:nowrap}
+#result{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:800px){#result{display:block;height:auto}#stage{height:56vh}#side{border-left:0}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#drop{position:relative}#drop:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+#banner{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:5;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 18px;font-weight:600;max-width:calc(100% - 32px)}
+#hint.err{color:var(--bad);font-weight:600}
+#aim{position:absolute;left:50%;top:50%;width:25px;height:25px;transform:translate(-50%,-50%);pointer-events:none;display:none;background:linear-gradient(var(--focus),var(--focus)) center/100% 2px no-repeat,linear-gradient(var(--focus),var(--focus)) center/2px 100% no-repeat}
+#stage.pick canvas:focus-visible~#aim{display:block}
+#known{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}#known li{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#known button{min-height:30px;padding:3px 10px}
+.verdict p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<nav>
+  <h1>A4 Scan</h1>
+  <button class="main" id="new">New scan</button>
+  <div><h3 class="dim" id="listhead" hidden>Finished scans</h3><ul id="list"></ul></div>
+</nav>
+
+<main id="capture" hidden>
+  <section>
+    <h2>Connect your phone</h2>
+    <p class="dim">Point the phone's camera app at the code and open the link.</p>
+    <div class="seg" role="group" aria-label="Connection">
+      <button id="lan" aria-pressed="true">Same Wi-Fi</button><button id="far" aria-pressed="false">Remote link (VPN)</button>
+    </div>
+    <img id="qr" alt="QR code with the phone link" hidden><div id="qrwait" class="wait" hidden></div>
+    <p class="row" id="pick" hidden style="margin-top:10px"><label style="width:100%">Network<select id="ip"></select></label></p>
+    <p style="margin-top:10px"><code id="link"></code></p>
+    <div id="help"></div>
+  </section>
+  <section>
+    <p class="status"><span class="dot" id="dot"></span><span id="phone">Waiting for the phone</span></p>
+    <svg id="dome" viewBox="-60 -60 120 120" role="img" aria-label="Angles covered, seen from above"></svg>
+    <p style="margin-top:12px"><span class="big" id="n">0</span> photos<span id="cov"></span></p>
+    <p class="err" id="fail" hidden></p>
+    <div class="row"><button class="main" id="go" disabled>Build the model</button><span class="dim" id="need">Needs at least 12 photos</span></div>
+    <div id="drop"><label for="files" style="cursor:pointer;color:inherit">Already have photos? Drop them here or <u>choose files</u></label><input id="files" class="vh" type="file" accept="image/jpeg,image/png" multiple><div id="sent" class="dim"></div></div>
+    <div class="note">
+      <h3>For the best accuracy</h3>
+      <p>Tape the sheet flat on a darker table with visible grain or pattern. Use even light, and keep the object and sheet still.</p>
+      <p><b>Recommended:</b> measure your sheet with a ruler or caliper and enter it after the scan. If you skip this, sizes may be off by ±0.55 %, which is ±0.27 mm on a 50 mm object, because A4 sheets can vary by 2 mm per side.</p>
+      <p style="margin:0">Plain table and plain object? <a href="/sheet.pdf">Print the marker sheet</a> and use it instead of blank paper.</p>
+    </div>
+  </section>
+</main>
+
+<main id="work" hidden>
+  <h2>Building the model</h2>
+  <progress id="bar" max="1" value="0"></progress>
+  <p id="step" style="margin-top:10px" role="status"></p>
+  <p class="dim">This takes several minutes. The PC will be busy while it runs.</p>
+  <button id="stop">Stop</button>
+</main>
+
+<main id="result" hidden>
+  <div id="stage">
+    <div id="tools" class="row">
+      <button data-tool="distance" aria-pressed="false">Distance</button><button data-tool="diameter" aria-pressed="false">Diameter</button><button data-tool="height" aria-pressed="false">Height</button>
+      <span style="flex:1"></span>
+      <button id="conf" aria-pressed="false">Show measured areas</button><button id="home">Reset view</button>
+    </div>
+    <div id="aim"></div>
+    <div id="hint" role="status">Drag to turn, scroll to zoom, right-drag to move</div>
+  </div>
+  <div id="side">
+    <section><h2 id="title">Overall size</h2>
+      <table><thead><tr class="dim"><th>Dimension</th><th>mm</th><th>± (95 %)</th></tr></thead><tbody id="dims"></tbody></table></section>
+    <section id="verdict" class="verdict"></section>
+    <section id="paper"><h3>Paper size</h3>
+      <div class="seg" role="group" aria-label="Paper size" style="flex-wrap:wrap;margin:0 0 10px">
+        <button id="own" aria-pressed="false">Measured sheet (recommended)</button><button id="std" aria-pressed="false">Standard A4</button></div>
+      <div id="src" role="status"></div><ul id="known"></ul>
+      <form id="sheet" hidden><div class="three">
+        <label>Long side, mm<input id="sw" inputmode="decimal" placeholder="297.0"></label>
+        <label>Short side, mm<input id="sh" inputmode="decimal" placeholder="210.0"></label>
+        <label>Measured with<select id="ss"><option value="0.25">Ruler</option><option value="0.05">Caliper</option></select></label></div>
+        <div class="row"><button>Use my sheet size</button></div>
+        <p class="err" id="serr" hidden></p></form></section>
+    <section><h3>Save</h3><div class="row" id="save"></div><p class="dim" style="margin-top:8px">All files are in millimetres. STL files carry no unit, so choose millimetres when you open one.</p></section>
+    <section><h3>Measurements</h3><p class="dim" id="mnone">Pick a tool above the model, then click on it.</p><ul id="made"></ul></section>
+    <section><h3>Checks</h3><ul id="checks"></ul></section>
+  </div>
+</main>
+<div id="banner" role="alert" hidden>The program on the PC has stopped. Start it again to go on.</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

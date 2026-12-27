@@ -1,0 +1,30 @@
+[project]
+name = "a4scan"
+version = "0.1.0"
+description = "Measured 3D scans from a phone, scaled by a sheet of A4 paper"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "numpy>=2",
+  "scipy>=1.14",
+  "numba>=0.61",
+  "opencv-python-headless>=4.10",
+  "aiohttp>=3.10",
+  "cryptography>=43",
+  "segno>=1.6",
+  "pymeshlab>=2023.12",
+  "pillow>=11",
+  "psutil>=7.2.2",
+]
+
+[project.scripts]
+a4scan = "a4scan.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/a4scan"]
